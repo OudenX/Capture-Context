@@ -33,8 +33,17 @@ async function handleCapture(): Promise<CaptureSuccessMessage> {
     files: ['src/content/index.js'],
   });
 
-  const scrapeResult = results[0]?.result as ScrapeResultMessage | undefined;
-  if (!scrapeResult) throw new Error('Content script returned no result');
+  const raw = results[0]?.result;
+  if (
+    !raw ||
+    typeof raw !== 'object' ||
+    (raw as { type?: string }).type !== 'SCRAPE_RESULT' ||
+    !Array.isArray((raw as { messages?: unknown }).messages)
+  ) {
+    throw new Error('Content script returned invalid result');
+  }
+  const scrapeResult = raw as ScrapeResultMessage;
+  void scrapeResult; // consumed by OUD-67 pipeline wiring
 
   // TODO: pass scrapeResult.messages to extraction engine (OUD-64)
   // TODO: write markdown to clipboard (OUD-67)

@@ -14,7 +14,7 @@ Capture Context is an open-source Chrome extension + MCP server that lets you sn
 
 ## Architecture
 
-```
+```text
 Browser (Extension)  →  Extraction Engine  →  Clipboard / MCP Server  →  Claude Code
 Claude.ai / ChatGPT      Gemini Nano (on-device)    Structured markdown     fetch context
 Gemini                   Rule-based fallback

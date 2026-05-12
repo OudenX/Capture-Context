@@ -5,9 +5,14 @@ import type { Platform } from '@capture-context/types';
  * @returns Detected LLM platform
  */
 export function detectPlatform(url: string): Platform {
-  if (url.includes('claude.ai')) return 'claude';
-  if (url.includes('chatgpt.com')) return 'chatgpt';
-  if (url.includes('gemini.google.com')) return 'gemini';
+  try {
+    const { hostname } = new URL(url);
+    if (hostname === 'claude.ai') return 'claude';
+    if (hostname === 'chatgpt.com') return 'chatgpt';
+    if (hostname === 'gemini.google.com') return 'gemini';
+  } catch {
+    return 'unknown';
+  }
   return 'unknown';
 }
 

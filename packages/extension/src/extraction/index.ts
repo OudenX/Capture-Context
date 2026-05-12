@@ -12,7 +12,11 @@ export async function extract(
   config: ExtractionConfig,
 ): Promise<ExtractedContext> {
   if (isGeminiNanoAvailable()) {
-    return extractWithGeminiNano(messages, config);
+    try {
+      return await extractWithGeminiNano(messages, config);
+    } catch {
+      return extractWithRules(messages, config);
+    }
   }
   return extractWithRules(messages, config);
 }

@@ -16,7 +16,7 @@ pnpm install
 
 ## Branch naming
 
-```
+```text
 feat/oud-XX-short-description
 fix/oud-XX-short-description
 ```
@@ -25,7 +25,7 @@ fix/oud-XX-short-description
 
 We use [Conventional Commits](https://www.conventionalcommits.org/):
 
-```
+```text
 feat: [OUD-XX] description
 fix: [OUD-XX] description
 docs: update readme

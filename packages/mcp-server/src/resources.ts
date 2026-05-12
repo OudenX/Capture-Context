@@ -5,6 +5,8 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { getContext, listContexts } from './storage.js';
 
+const SAFE_ID_RE = /^[a-zA-Z0-9._-]+$/;
+
 /**
  * @param server - MCP server instance to attach resource handlers to
  */
@@ -23,9 +25,23 @@ export function registerResources(server: Server): void {
 
   server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     const { uri } = request.params;
-    const id = uri.replace('capture-context://', '');
-    const context = await getContext(id);
 
+    let id: string;
+    try {
+      const parsed = new URL(uri);
+      if (parsed.protocol !== 'capture-context:') {
+        throw new Error(`Unsupported resource URI: ${uri}`);
+      }
+      id = parsed.hostname;
+    } catch {
+      throw new Error(`Invalid resource URI: ${uri}`);
+    }
+
+    if (!SAFE_ID_RE.test(id)) {
+      throw new Error(`Invalid context id: ${id}`);
+    }
+
+    const context = await getContext(id);
     if (!context) {
       throw new Error(`Context not found: ${id}`);
     }

@@ -17,6 +17,14 @@ describe('detectPlatform', () => {
   it('returns unknown for unsupported URLs', () => {
     expect(detectPlatform('https://example.com')).toBe('unknown');
   });
+
+  it('returns unknown for invalid URLs', () => {
+    expect(detectPlatform('not-a-url')).toBe('unknown');
+  });
+
+  it('does not match claude.ai in query string', () => {
+    expect(detectPlatform('https://evil.com/?r=claude.ai')).toBe('unknown');
+  });
 });
 
 describe('estimateTokens', () => {

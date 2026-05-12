@@ -5,6 +5,11 @@ import type { CapturedContext } from '@capture-context/types';
 
 const STORAGE_DIR = join(homedir(), '.capture-context', 'contexts');
 const EXPIRY_MS = 24 * 60 * 60 * 1000;
+const SAFE_ID_RE = /^[a-zA-Z0-9._-]+$/;
+
+function assertSafeId(id: string): void {
+  if (!SAFE_ID_RE.test(id)) throw new Error(`Invalid context id: ${id}`);
+}
 
 async function ensureStorageDir(): Promise<void> {
   await mkdir(STORAGE_DIR, { recursive: true });
@@ -14,6 +19,7 @@ async function ensureStorageDir(): Promise<void> {
  * @param context - Captured context to persist
  */
 export async function saveContext(context: CapturedContext): Promise<void> {
+  assertSafeId(context.id);
   await ensureStorageDir();
   const filePath = join(STORAGE_DIR, `${context.id}.json`);
   await writeFile(filePath, JSON.stringify(context, null, 2), 'utf-8');
@@ -53,10 +59,17 @@ export async function listContexts(): Promise<CapturedContext[]> {
  * @returns Context or null if not found / expired
  */
 export async function getContext(id: string): Promise<CapturedContext | null> {
+  assertSafeId(id);
   const filePath = join(STORAGE_DIR, `${id}.json`);
   try {
     const raw = await readFile(filePath, 'utf-8');
-    return JSON.parse(raw) as CapturedContext;
+    const context = JSON.parse(raw) as CapturedContext;
+    const age = Date.now() - new Date(context.capturedAt).getTime();
+    if (age > EXPIRY_MS) {
+      await unlink(filePath).catch(() => {});
+      return null;
+    }
+    return context;
   } catch {
     return null;
   }
@@ -67,6 +80,7 @@ export async function getContext(id: string): Promise<CapturedContext | null> {
  * @returns true if deleted, false if not found
  */
 export async function deleteContext(id: string): Promise<boolean> {
+  assertSafeId(id);
   const filePath = join(STORAGE_DIR, `${id}.json`);
   try {
     await unlink(filePath);

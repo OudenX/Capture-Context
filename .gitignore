@@ -9,3 +9,5 @@ Thumbs.db
 *.zip
 *.crx
 *.pem
+.vite
+.eslintcache
