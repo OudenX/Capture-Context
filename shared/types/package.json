@@ -1,0 +1,19 @@
+{
+  "name": "@capture-context/types",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"No tests for types package\" && exit 0",
+    "build": "echo \"Types package has no build step\" && exit 0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}
