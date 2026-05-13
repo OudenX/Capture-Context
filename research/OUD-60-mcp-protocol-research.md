@@ -198,7 +198,7 @@ The context ID occupies the **hostname** position. `new URL(uri).hostname` retur
 
 | Tool | Description | Destructive? |
 |------|-------------|-------------|
-| `list_contexts` | List all stored contexts with metadata (platform, timestamp, method, message counts) | No |
+| `list_contexts` | List all stored contexts with metadata (source, timestamp, method, message counts) | No |
 | `get_context` | Fetch a specific context's full markdown by ID | No |
 | `get_latest` | Fetch the most recently captured context's full markdown | No |
 | `delete_context` | Delete a context by ID | **Yes** — mark clearly in tool description |
@@ -567,7 +567,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'list_contexts',
-      description: 'List all stored contexts with metadata (platform, timestamp, method, message counts).',
+      description: 'List all stored contexts with metadata (source, timestamp, method, message counts).',
       inputSchema: { type: 'object', properties: {}, required: [] },
     },
     {
@@ -671,7 +671,7 @@ app.post('/contexts', requireToken, async (req, res) => {
 
 const httpServer = app.listen(PORT, '127.0.0.1', () => {
   console.log(`Capture Context MCP server on http://127.0.0.1:${PORT}`);
-  console.log(`Token: ${TOKEN}`);
+  console.log('Auth token loaded (value redacted).');
 });
 
 process.on('SIGINT', async () => {
@@ -833,10 +833,10 @@ id = parsed.hostname; // existing code — do not change to pathname
 
 ```
 ~/.capture-context/
-├── token                  ← bearer token for /contexts writes
+├── token                  ← bearer token for both /mcp and /contexts
 └── contexts/
     └── {uuid}/
-        ├── meta.json      ← id, platform, method, capturedAt, expiresAt, totalMessages, extractedMessages
+        ├── meta.json      ← id, source, method, capturedAt, expiresAt, totalMessages, extractedMessages
         └── context.md     ← full markdown content
 ```
 
@@ -886,14 +886,14 @@ Response:
 
 ## 8. Open Questions for OUD-66 Implementation
 
-| Question | Options |
-|----------|---------|
-| Token bootstrap UX | Auto-generate on first run and print to terminal vs require explicit `--token` flag |
-| Port conflict handling | Auto-increment to next available port vs fail with clear message |
-| `/mcp` auth | Keep `/mcp` open (read-only is lower risk) vs require token for all endpoints |
-| `listChanged` timing | Notify immediately on POST vs short debounce for burst captures |
-| `npx` entrypoint | Must support `npx capture-context-mcp` for zero-install run (OUD-69 requirement) |
-| Zed future support | Monitor Zed MCP changelog; HTTP transport support would unlock Zed with no server changes needed |
+| Question | Status | Notes |
+|----------|--------|-------|
+| Token bootstrap UX | **Open** | Auto-generate on first run vs require explicit `--token` flag |
+| Port conflict handling | **Open** | Auto-increment to next available port vs fail with clear message |
+| `/mcp` auth | **Decided** | Bearer token required on all endpoints including `/mcp` — see Section 5 |
+| `listChanged` timing | **Open** | Notify immediately on POST vs short debounce for burst captures |
+| `npx` entrypoint | **Open** | Must support `npx capture-context-mcp` for zero-install run (OUD-69 requirement) |
+| Zed HTTP support | **Decided** | Zed supports HTTP `url` config — already in scope via Tools + Prompts, see Section 3.6 |
 
 ---
 
