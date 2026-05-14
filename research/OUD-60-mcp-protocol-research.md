@@ -308,23 +308,16 @@ claude mcp list
 ```toml
 [mcp_servers.capture-context]
 url = "http://127.0.0.1:3456/mcp"
+bearer_token_env_var = "CAPTURE_CONTEXT_TOKEN"
 ```
 
-Note: `type = "http"` is implicit for HTTP URLs in Codex — the field is not required.
+Note: `type = "http"` is implicit for HTTP URLs in Codex — the field is not required. The `bearer_token_env_var` field (not `bearer_token_env`) names the environment variable Codex reads to send `Authorization: Bearer <token>` on every request; `/mcp` requires this header (see §6).
 
 **Via CLI:**
 ```bash
 codex mcp add capture-context --url http://127.0.0.1:3456/mcp
 ```
-
-**With bearer token (for future auth):**
-```toml
-[mcp_servers.capture-context]
-url = "http://127.0.0.1:3456/mcp"
-bearer_token_env_var = "CAPTURE_CONTEXT_TOKEN"
-```
-
-The field is `bearer_token_env_var` (not `bearer_token_env`).
+After adding, edit `~/.codex/config.toml` to add the `bearer_token_env_var` line above — the `codex mcp add` command does not expose a flag for this field.
 
 ### 3.3 Cursor
 
